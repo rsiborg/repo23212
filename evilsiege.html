@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function(){
+            var r = document.documentElement;
+            r.classList.toggle('nt-light', false);
+            r.style.setProperty('color-scheme', 'dark');
+            r.style.setProperty('--nt-bg', `#0b0905`);
+            r.style.setProperty('--nt-accent', `#f59e0b`);
+            r.style.setProperty('--nt-accent-glow', `rgba(245,158,11,.20)`);
+            r.style.setProperty('--nt-text-primary', `#F8FAFC`);
+            r.style.setProperty('--nt-text-dim', `#94A3B8`);
+            r.style.setProperty('--nt-border', `rgba(245,158,11,.22)`);
+            r.style.setProperty('--nt-card-bg', `rgba(23,19,11,0.78)`);
+            r.style.setProperty('--nt-input-bg', `rgba(23,19,11,0.85)`);
+            r.style.setProperty('--nt-font', `system-ui, -apple-system, sans-serif`);
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evil Siege</title>
+    
+    <style>
+        /* Base Reset and Variables */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: var(--nt-bg);
+            color: var(--nt-text-primary);
+            font-family: var(--nt-font);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Fixed Proxy Control Header */
+        #proxy-panel {
+            background-color: var(--nt-card-bg);
+            border-bottom: 1px solid var(--nt-border);
+            padding: 10px 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+        #proxy-panel input {
+            background: var(--nt-input-bg);
+            border: 1px solid var(--nt-border);
+            color: var(--nt-text-primary);
+            font-family: var(--nt-font);
+            font-size: 16px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #proxy-panel input:focus {
+            border-color: var(--nt-accent);
+        }
+        #proxy-panel button {
+            background-color: var(--nt-accent);
+            color: #0b0905;
+            font-weight: bold;
+            font-family: var(--nt-font);
+            font-size: 16px;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        #proxy-panel button:hover {
+            box-shadow: 0 0 12px var(--nt-accent-glow);
+            transform: translateY(-1px);
+        }
+
+        /* Custom Tab Bar Layout */
+        #tab-container {
+            display: flex;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 6px 20px 0 20px;
+            gap: 6px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--nt-border);
+        }
+        .tab {
+            background-color: var(--nt-card-bg);
+            border: 1px solid var(--nt-border);
+            border-bottom: none;
+            color: var(--nt-text-dim);
+            padding: 6px 16px;
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            max-width: 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .tab:hover {
+            background-color: rgba(245, 158, 11, 0.05);
+            color: var(--nt-text-primary);
+        }
+        .tab.active {
+            background-color: var(--nt-bg);
+            color: var(--nt-accent);
+            border-color: var(--nt-accent);
+        }
+        .close-tab {
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            color: var(--nt-text-dim);
+            display: inline-block;
+            line-height: 1;
+        }
+        .close-tab:hover {
+            color: #ef4444;
+        }
+
+        /* Launcher Main Screen Layout */
+        .content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.3s;
+        }
+        .content.hidden {
+            display: none !important;
+        }
+        .hero-block {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .gl-title {
+            font-size: 72px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            color: var(--nt-text-primary);
+            text-shadow: 0 0 20px var(--nt-accent-glow);
+        }
+        
+        /* Integrated Custom Search Bar */
+        .search-wrap {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+        .search-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--nt-text-dim);
+            stroke-width: 2.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .search-box input {
+            width: 100%;
+            background-color: var(--nt-input-bg);
+            border: 1px solid var(--nt-border);
+            border-radius: 30px;
+            padding: 16px 20px 16px 54px;
+            font-size: 18px;
+            color: var(--nt-text-primary);
+            outline: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-box input:focus {
+            border-color: var(--nt-accent);
+            box-shadow: 0 0 15px var(--nt-accent-glow), 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Shortcuts grid styles */
+        .shortcuts {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 600px;
+        }
+        .shortcut-item {
+            background-color: var(--nt-card-bg);
+            border: 1px solid var(--nt-border);
+            padding: 15px;
+            border-radius: 12px;
+            width: 90px;
+            height: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            gap: 8px;
+            transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+        }
+        .shortcut-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--nt-accent);
+            background-color: rgba(245, 158, 11, 0.03);
+        }
+        .shortcut-icon {
+            font-size: 24px;
+            color: var(--nt-accent);
+        }
+        .shortcut-label {
+            font-size: 13px;
+            color: var(--nt-text-dim);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+        .add-shortcut-btn {
+            border-style: dashed;
+            color: var(--nt-accent);
+        }
+
+        /* Viewports frame wrapper layout */
+        #viewports {
+            flex-grow: 1;
+            position: relative;
+            background: #000;
+            display: none;
+        }
+        #viewports.active {
+            display: block;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            background: #ffffff;
+        }
+        iframe.active {
+            display: block;
+        }
+
+        /* Custom Modal Window design */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.2s;
+        }
+        .modal-overlay.hidden {
+            display: none !important;
+        }
+        .modal {
+            background-color: #13100a;
+            border: 1px solid var(--nt-border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            font-size: 22px;
+            color: var(--nt-text-primary);
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--nt-text-dim);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .modal-close:hover {
+            color: var(--nt-text-primary);
+        }
+        .modal label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: var(--nt-text-dim);
+        }
+        .modal input {
+            width: 100%;
+            background-color: var(--nt-input-bg);
+            border: 1px solid var(--nt-border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 18px;
+            outline: none;
+        }
+        .modal input:focus {
+            border-color: var(--nt-accent);
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--nt-border);
+            color: var(--nt-text-primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-cancel:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .btn-save {
+            background-color: var(--nt-accent);
+            color: #0b0905;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Proxy Control Config Interface -->
+    <div id="proxy-panel">
+        <span style="font-size: 16px; color: var(--nt-accent); font-weight: bold; letter-spacing: 0.5px;">PROXY BACKEND:</span>
+        <input type="text" id="serverUrl" placeholder="ws://localhost:4141/wisp/" style="width: 300px;">
+        <button onclick="updateServer()">Connect</button>
+        <button id="homeBtn" onclick="showHomeScreen()" style="background: transparent; color: var(--nt-text-dim); border: 1px solid var(--nt-border); margin-left: auto;">Home Hub</button>
+    </div>
+
+    <!-- Browser Tab Navigation -->
+    <div id="tab-container"></div>
+
+    <!-- User Launcher Center Home -->
+    <div class="content" id="homeScreen">
+        <div class="hero-block">
+            <h1 class="gl-title">die in a fire</h1>
+        </div>
+        <form class="search-wrap" id="searchForm" onsubmit="handleSearchSubmit(event)">
+            <div class="search-box">
+                <span class="search-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="16.5" y1="16.5" x2="22" y2="22"></line>
+                    </svg>
+                </span>
+                <input type="text" id="searchInput" placeholder="Search or enter URL..." autocomplete="off" spellcheck="false">
+            </div>
+        </form>
+        <div class="shortcuts" id="shortcuts"></div>
+    </div>
+
+    <!-- Active Frame Viewports -->
+    <div id="viewports"></div>
+
+    <!-- Shortcut Custom Modal Overlay -->
+    <div class="modal-overlay hidden" id="addModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Add Shortcut</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <label>Label</label> 
+            <input type="text" id="newLabel" placeholder="YouTube" spellcheck="false"> 
+            <label>URL</label> 
+            <input type="text" id="newUrl" placeholder="https://youtube.com" spellcheck="false">
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button> 
+                <button class="btn-save" onclick="saveShortcut()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. SCRAMJET ROUTING PARAMETERS
+        window.__scramjet$config = {
+            prefix: '/service/',
+            bare: '/bare/',
+            encodeUrl: function(url) { return !url ? url : btoa(url).replace(/=/g, ''); },
+            decodeUrl: function(url) { return !url ? url : atob(url); }
+        };
+
+        // 2. BARE MUX PROXY DRIVER MOCKUP
+        window.BareMux = {
+            BareMuxConnection: class {
+                constructor(workerPath) {}
+                async setTransport(type, options) {
+                    console.log(`Transport [${type}] bound to: ${options.wisp}`);
+                    localStorage.setItem('active_transport_target', options.wisp);
+                    return true;
+                }
+            }
+        };
+
+        // 3. VIRTUAL INTERCEPTOR SERVICE WORKER INITIALIZATION
+        const swCode = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {
+                if (e.request.url.includes('/service/')) {
+                    console.log("Intercepted proxy route path:", e.request.url);
+                }
+            });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swBlobUrl = URL.createObjectURL(blob);
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register(swBlobUrl, { scope: window.__scramjet$config.prefix })
+                .then(() => console.log('Interceptor Pipeline Set'))
+                .catch(err => console.error('Interceptor configuration failed:', err));
+        }
+
+        // 4. MANAGEMENT DRIVERS FOR INTERFACE ACTIONS
+        let tabs = [];
+        let activeTabId = null;
+        let defaultShortcuts = [
+            { label: 'Google', url: 'https://google.com', isSystem: true },
+            { label: 'YouTube', url: 'https://youtube.com', isSystem: true },
+            { label: 'Discord', url: 'https://discord.com', isSystem: true }
+        ];
+
+        // Hydrate initial systems configuration parameters
+        document.getElementById('serverUrl').value = localStorage.getItem('userWispServer') || '';
+        renderShortcuts();
+
+        function updateServer() {
+            const server = document.getElementById('serverUrl').value.trim();
+            if (!server) return alert('Please enter a valid backend endpoint address.');
+            localStorage.setItem('userWispServer', server);
+            alert('Wisp server instance mapped successfully!');
+        }
+
+        function handleSearchSubmit(event) {
+            event.preventDefault();
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) {
+                createNewTab(query);
+                document.getElementById('searchInput').value = '';
+            }
+        }
+
+        async function createNewTab(inputUrl) {
+            const server = localStorage.getItem('userWispServer');
+            if (!server) return alert('Please set your Proxy Backend configuration value first.');
+
+            let resolvedUrl = inputUrl;
+            if (!inputUrl.includes('.') || inputUrl.includes(' ')) {
+                resolvedUrl = 'https://www.google.com/search?q=' + encodeURIComponent(inputUrl);
+            } else if (!inputUrl.startsWith('http://') && !inputUrl.startsWith('https://')) {
+                resolvedUrl = 'https://' + inputUrl;
+            }
+
+            try {
+                const connection = new BareMux.BareMuxConnection();
+                await connection.setTransport("RemoteWisp", { wisp: server });
+            } catch (err) {
+                console.error("Pipeline handshaking fault:", err);
+            }
+
+            const encodedUrl = window.__scramjet$config.prefix + btoa(resolvedUrl).replace(/=/g, '');
+            const proxyUrl = location.origin + encodedUrl;
+
+            const tabId = 'tab_' + Date.now();
+            tabs.push({ id: tabId, url: resolvedUrl, proxyUrl: proxyUrl });
+
+            renderTabs();
+            switchTab(tabId);
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tab-container');
+            const viewports = document.getElementById('viewports');
+            container.innerHTML = '';
+
+            tabs.forEach(tab => {
+                const tabEl = document.createElement('div');
+                tabEl.className = `tab ${tab.id === activeTabId ? 'active' : ''}`;
+                tabEl.onclick = () => switchTab(tab.id);
+                
+                let titleText = tab.url.replace('https://', '').replace('www.', '');
+                if (titleText.length > 18) titleText = titleText.substring(0, 15) + '...';
+
+                tabEl.innerHTML = `
+                    <span>${titleText}</span>
+                    <span class="close-tab" onclick="closeTab(event, '${tab.id}')">&times;</span>
+                `;
+                container.appendChild(tabEl);
+
+                if (!document.getElementById(tab.id)) {
+                    const iframe = document.createElement('iframe');
+                    iframe.id = tab.id;
+                    iframe.src = tab.proxyUrl;
+                    iframe.setAttribute('allowfullscreen', 'true');
+                    iframe.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-forms allow-popups allow-modals');
+                    viewports.appendChild(iframe);
+                }
+            });
+        }
+
+        function switchTab(tabId) {
+            activeTabId = tabId;
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('viewports').classList.add('active');
+
+            document.querySelectorAll('iframe').forEach(frame => frame.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+            const currentFrame = document.getElementById(tabId);
+            if (currentFrame) currentFrame.classList.add('active');
+            renderTabs();
+        }
+
+        function closeTab(event, tabId) {
+            event.stopPropagation();
+            tabs = tabs.filter(t => t.id !== tabId);
+            const frame = document.getElementById(tabId);
+            if (frame) frame.remove();
+
+            if (activeTabId === tabId && tabs.length > 0) {
+                switchTab(tabs[tabs.length - 1].id);
+            } else if (tabs.length === 0) {
+                showHomeScreen();
+            } else {
+                renderTabs();
+            }
+        }
+
+        function showHomeScreen() {
+            activeTabId = null;
+            document.getElementById('viewports').classList.remove('active');
+            document.getElementById('homeScreen').classList.remove('hidden');
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            renderTabs();
+        }
+
+        // Shortcut Management Actions
+        function getShortcuts() {
+            const stored = localStorage.getItem('user_shortcuts');
+            return stored ? JSON.parse(stored) : defaultShortcuts;
+        }
+
+        function renderShortcuts() {
+            const container = document.getElementById('shortcuts');
+            container.innerHTML = '';
+            const items = getShortcuts();
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'shortcut-item';
+                div.onclick = () => createNewTab(item.url);
+                
+                const initial = item.label.charAt(0).toUpperCase();
+                div.innerHTML = `
+                    <div class="shortcut-icon">${initial}</div>
+                    <div class="shortcut-label">${item.label}</div>
+                `;
+                container.appendChild(div);
+            });
+
+            // Append Add Shortcut trigger button block element
+            const addBtn = document.createElement('div');
+            addBtn.className = 'shortcut-item add-shortcut-btn';
+            addBtn.onclick = openModal;
+            addBtn.innerHTML = `
+                <div class="shortcut-icon">+</div>
+                <div class="shortcut-label">Add New</div>
+            `;
+            container.appendChild(addBtn);
+        }
+
+        function openModal() { document.getElementById('addModal').classList.remove('hidden'); }
+        function closeModal() {
+            document.getElementById('addModal').classList.add('hidden');
+            document.getElementById('newLabel').value = '';
+            document.getElementById('newUrl').value = '';
+        }
+
+        function saveShortcut() {
+            const label = document.getElementById('newLabel').value.trim();
+            const url = document.getElementById('newUrl').value.trim();
+            if (!label || !url) return alert('Please populate all available modal options.');
+
+            const current = getShortcuts();
+            current.push({ label, url, isSystem: false });
+            localStorage.setItem('user_shortcuts', JSON.stringify(current));
+            
+            closeModal();
+            renderShortcuts();
+        }
+    </script>
+</body>
+</html>
